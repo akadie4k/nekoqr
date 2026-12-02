@@ -27,7 +27,7 @@ public class ShortLinkServiceSpec {
         private String originalUrl;
         private String shortUrl;
         private Long clickCount;
-        private boolean isActive;
+        private Boolean isActive;
         private LocalDateTime expiresAt;
         private LocalDateTime createdAt;
     }

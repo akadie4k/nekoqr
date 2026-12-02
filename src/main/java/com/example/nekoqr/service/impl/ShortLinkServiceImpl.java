@@ -4,11 +4,13 @@ import com.example.nekoqr.config.ShortCodeProperties;
 import com.example.nekoqr.entity.ShortLink;
 import com.example.nekoqr.exception.AliasAlreadyTakenException;
 import com.example.nekoqr.exception.ShortCodeGenerationException;
+import com.example.nekoqr.mapper.ShortLinkMapper;
 import com.example.nekoqr.repository.ShortLinkRepository;
 import com.example.nekoqr.service.ShortCodeGenerator;
 import com.example.nekoqr.service.ShortLinkService;
 import com.example.nekoqr.service.spec.ShortLinkServiceSpec;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +21,10 @@ public class ShortLinkServiceImpl implements ShortLinkService {
     private final ShortLinkRepository shortLinkRepository;
     private final ShortCodeGenerator shortCodeGenerator;
     private final ShortCodeProperties shortCodeProperties;
+    private final ShortLinkMapper mapper;
 
+    @Value("${neko.base-url}")
+    private String baseUrl;
 
     // Create
     @Override
@@ -39,7 +44,7 @@ public class ShortLinkServiceImpl implements ShortLinkService {
         link = shortLinkRepository.save(link);
 
         // 4. Return Dto
-        return null;
+        return mapper.toServiceResponse(link, baseUrl);
 
 
     }
