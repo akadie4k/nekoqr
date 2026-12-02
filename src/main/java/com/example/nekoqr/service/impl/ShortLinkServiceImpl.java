@@ -1,0 +1,79 @@
+package com.example.nekoqr.service.impl;
+
+import com.example.nekoqr.config.ShortCodeProperties;
+import com.example.nekoqr.entity.ShortLink;
+import com.example.nekoqr.exception.AliasAlreadyTakenException;
+import com.example.nekoqr.exception.ShortCodeGenerationException;
+import com.example.nekoqr.repository.ShortLinkRepository;
+import com.example.nekoqr.service.ShortCodeGenerator;
+import com.example.nekoqr.service.ShortLinkService;
+import com.example.nekoqr.service.spec.ShortLinkServiceSpec;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class ShortLinkServiceImpl implements ShortLinkService {
+
+    private final ShortLinkRepository shortLinkRepository;
+    private final ShortCodeGenerator shortCodeGenerator;
+    private final ShortCodeProperties shortCodeProperties;
+
+
+    // Create
+    @Override
+    @Transactional
+    public ShortLinkServiceSpec.ShortLinkResponse create(ShortLinkServiceSpec.CreateLinkRequest request) {
+
+        // 1.Pick user alias, or use a random code
+        String code = resolveCode(request.getCustomAlias());
+
+        // 2.Set Entity clickCount = 0 and isActive = true (entity defaults)
+        ShortLink link = new ShortLink()
+                .setShortCode(code)
+                .setOriginalUrl(request.getOriginalUrl())
+                .setExpiresAt(request.getExpiresAt());
+
+        // 3.Save
+        link = shortLinkRepository.save(link);
+
+        // 4. Return Dto
+        return null;
+
+
+    }
+
+    // Use the alias if the user gave, if not generate a random code
+    private String resolveCode(String customAlias) {
+
+        if (customAlias == null || customAlias.isBlank()) {
+            return generateUniqueCode();
+        }
+
+        if (shortLinkRepository.existsByShortCode(customAlias)) {
+            throw new AliasAlreadyTakenException(customAlias);
+        }
+
+        return customAlias;
+
+    }
+
+    // Generates a code that is not use yet
+    private String generateUniqueCode() {
+
+        for (int i = 0; i < shortCodeProperties.getMaxAttempts(); i++) {
+            String code = shortCodeGenerator.getBase62();
+
+            // Already use try another random code
+            if (!shortLinkRepository.existsByShortCode(code)) {
+                return code;
+            }
+
+        }
+        // Every attempt collision, stop after maxAttempts
+        throw new ShortCodeGenerationException("Could not generate a unique short code");
+
+    }
+
+}
