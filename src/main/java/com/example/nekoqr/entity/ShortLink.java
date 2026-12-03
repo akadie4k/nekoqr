@@ -25,7 +25,7 @@ public class ShortLink {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = true)
     private User user;
 
     @Column(name = "short_code", nullable = false,unique = true, length = 16)
