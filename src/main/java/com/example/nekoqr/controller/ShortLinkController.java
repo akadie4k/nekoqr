@@ -25,6 +25,7 @@ public class ShortLinkController {
     private final ShortLinkMapper mapper;
     private final ShortLinkService shortLinkService;
 
+    // create link
     @PostMapping
     public ResponseEntity<ShortLinkControllerDto.ShortLinkResponse> create(
             @Valid @RequestBody ShortLinkControllerDto.CreateLinkRequest request
@@ -63,6 +64,12 @@ public class ShortLinkController {
         response.setTotalPages(result.getTotalPages());
 
         return response;
+    }
+
+    // Details of link, GET /api/v1/links/{code}
+    @GetMapping("/{code}")
+    public ShortLinkControllerDto.ShortLinkResponse get(@PathVariable String code) {
+        return mapper.toControllerResponse(shortLinkService.getByCode(code));
     }
 
 }

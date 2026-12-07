@@ -3,6 +3,7 @@ package com.example.nekoqr.service.impl;
 import com.example.nekoqr.config.ShortCodeProperties;
 import com.example.nekoqr.entity.ShortLink;
 import com.example.nekoqr.exception.AliasAlreadyTakenException;
+import com.example.nekoqr.exception.LinkNotFoundException;
 import com.example.nekoqr.exception.ShortCodeGenerationException;
 import com.example.nekoqr.mapper.ShortLinkMapper;
 import com.example.nekoqr.repository.ShortLinkRepository;
@@ -28,7 +29,7 @@ public class ShortLinkServiceImpl implements ShortLinkService {
     @Value("${neko.base-url}")
     private String baseUrl;
 
-    // Create
+    // Insert
     @Override
     @Transactional
     public ShortLinkServiceSpec.ShortLinkResponse create(ShortLinkServiceSpec.CreateLinkRequest request) {
@@ -51,12 +52,22 @@ public class ShortLinkServiceImpl implements ShortLinkService {
 
     }
 
-    // List links
+    // Select
     @Override
     @Transactional(readOnly = true)
     public Page<ShortLinkServiceSpec.ShortLinkResponse> list(Pageable pageable) {
         return shortLinkRepository.findAll(pageable)
                 .map(link -> mapper.toServiceResponse(link, baseUrl));
+    }
+
+    // Select by shortCode
+    @Override
+    @Transactional(readOnly = true)
+    public ShortLinkServiceSpec.ShortLinkResponse getByCode(String code) {
+
+        ShortLink link = shortLinkRepository.findByShortCode(code)
+                .orElseThrow(() -> new LinkNotFoundException(code));
+        return mapper.toServiceResponse(link, baseUrl);
     }
 
 

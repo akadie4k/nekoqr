@@ -12,4 +12,7 @@ public interface ShortLinkService {
     // read (Pagination)
     Page<ShortLinkServiceSpec.ShortLinkResponse> list(Pageable pageable);
 
+    // read
+    ShortLinkServiceSpec.ShortLinkResponse getByCode(String code);
+
 }
