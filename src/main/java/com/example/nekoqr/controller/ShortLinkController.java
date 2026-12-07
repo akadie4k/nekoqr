@@ -1,17 +1,18 @@
 package com.example.nekoqr.controller;
 
+import com.example.nekoqr.controller.dto.LinkPageResponse;
 import com.example.nekoqr.controller.dto.ShortLinkControllerDto;
 import com.example.nekoqr.mapper.ShortLinkMapper;
 import com.example.nekoqr.service.ShortLinkService;
 import com.example.nekoqr.service.spec.ShortLinkServiceSpec;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Repository;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
@@ -38,6 +39,30 @@ public class ShortLinkController {
 
         return ResponseEntity.created(location)
                 .body(mapper.toControllerResponse(created));
+    }
+
+    // read
+    @GetMapping
+    public LinkPageResponse list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100); // MAX PAGE SIZE
+
+        PageRequest pageable = PageRequest.of(safePage, safeSize, Sort.by("id").descending());
+
+        Page<ShortLinkControllerDto.ShortLinkResponse> result = shortLinkService.list(pageable)
+                .map(mapper::toControllerResponse);
+
+        LinkPageResponse response = new LinkPageResponse();
+        response.setContent(result.getContent());
+        response.setPage(result.getNumber());
+        response.setSize(result.getSize());
+        response.setTotalElements(result.getTotalElements());
+        response.setTotalPages(result.getTotalPages());
+
+        return response;
     }
 
 }

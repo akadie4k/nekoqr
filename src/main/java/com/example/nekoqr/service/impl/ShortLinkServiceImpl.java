@@ -11,6 +11,8 @@ import com.example.nekoqr.service.ShortLinkService;
 import com.example.nekoqr.service.spec.ShortLinkServiceSpec;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +50,15 @@ public class ShortLinkServiceImpl implements ShortLinkService {
 
 
     }
+
+    // List links
+    @Override
+    @Transactional(readOnly = true)
+    public Page<ShortLinkServiceSpec.ShortLinkResponse> list(Pageable pageable) {
+        return shortLinkRepository.findAll(pageable)
+                .map(link -> mapper.toServiceResponse(link, baseUrl));
+    }
+
 
     // Use the alias if the user gave, if not generate a random code
     private String resolveCode(String customAlias) {

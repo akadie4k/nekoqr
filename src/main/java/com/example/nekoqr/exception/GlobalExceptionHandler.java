@@ -3,6 +3,7 @@ package com.example.nekoqr.exception;
 
 import com.example.nekoqr.controller.dto.ErrorResponse;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -35,7 +36,20 @@ public class GlobalExceptionHandler {
                 .map(FieldError::getDefaultMessage)
                 .findFirst()
                 .orElse("Invalid request");
-        return build(HttpStatus.BAD_REQUEST, message);
+        return build(HttpStatus.BAD_REQUEST, message); // 400
+    }
+
+    // Database constraint errors (unique key, NOT NULL, foreign key).
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
+        return build(HttpStatus.CONFLICT, "Request conflicts with existing data"); // 409
+    }
+
+    // Short Link Not Found
+    @ExceptionHandler(LinkNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlerLinkNotFound(LinkNotFoundException ex) {
+        return build(HttpStatus.NOT_FOUND, ex.getMessage()); // 404
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
