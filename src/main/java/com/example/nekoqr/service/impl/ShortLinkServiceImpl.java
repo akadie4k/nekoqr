@@ -3,6 +3,7 @@ package com.example.nekoqr.service.impl;
 import com.example.nekoqr.config.ShortCodeProperties;
 import com.example.nekoqr.entity.ShortLink;
 import com.example.nekoqr.exception.AliasAlreadyTakenException;
+import com.example.nekoqr.exception.LinkExpiredException;
 import com.example.nekoqr.exception.LinkNotFoundException;
 import com.example.nekoqr.exception.ShortCodeGenerationException;
 import com.example.nekoqr.mapper.ShortLinkMapper;
@@ -16,6 +17,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -68,6 +71,23 @@ public class ShortLinkServiceImpl implements ShortLinkService {
         ShortLink link = shortLinkRepository.findByShortCode(code)
                 .orElseThrow(() -> new LinkNotFoundException(code));
         return mapper.toServiceResponse(link, baseUrl);
+    }
+
+    // Redirect: count the click, then return where to go
+    @Override
+    @Transactional
+    public String resolve(String code) {
+        int updated = shortLinkRepository.incrementClickCount(code, LocalDateTime.now());
+
+        ShortLink link = shortLinkRepository.findByShortCode(code)
+                .orElseThrow(() -> new LinkNotFoundException(code));
+
+        // The link exists but was not counted it is inactive or expired
+        if (updated == 0) {
+            throw new LinkExpiredException(code);
+        }
+
+        return link.getOriginalUrl();
     }
 
 

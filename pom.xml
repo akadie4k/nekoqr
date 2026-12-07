@@ -46,7 +46,7 @@
 			<optional>true</optional>
 		</dependency>
 
-		<!-- Bean Validation (@Valid, @NotBlank, @Pattern ...) -->
+		<!-- Bean handlerValidation (@Valid, @NotBlank, @Pattern ...) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-validation</artifactId>

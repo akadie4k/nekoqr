@@ -17,20 +17,23 @@ import java.time.Instant;
 @Slf4j
 public class GlobalExceptionHandler {
 
+    // Every random code collided with an existing one, even after maxAttempts retries.
     @ExceptionHandler(ShortCodeGenerationException.class)
-    public ResponseEntity<ErrorResponse> ShortCodeGeneration(ShortCodeGenerationException ex) {
+    public ResponseEntity<ErrorResponse> handlerShortCodeGeneration(ShortCodeGenerationException ex) {
         log.error("Short code generation failed", ex);
         return build(HttpStatus.SERVICE_UNAVAILABLE, // 503 Server error response
                 ex.getMessage());
     }
 
+    // Alias the user asked for is already used by another link.
     @ExceptionHandler(AliasAlreadyTakenException.class)
-    public ResponseEntity<ErrorResponse> AliasTaken(AliasAlreadyTakenException ex) {
+    public ResponseEntity<ErrorResponse> handlerAliasTaken(AliasAlreadyTakenException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage()); // 409 Concurrent
     }
 
+    // The request body failed @Valid checks bad URL or alias format
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> Validation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErrorResponse> handlerValidation(MethodArgumentNotValidException ex) {
 
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .map(FieldError::getDefaultMessage)
@@ -50,6 +53,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(LinkNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlerLinkNotFound(LinkNotFoundException ex) {
         return build(HttpStatus.NOT_FOUND, ex.getMessage()); // 404
+    }
+
+
+    //
+    @ExceptionHandler(LinkExpiredException.class)
+    public ResponseEntity<ErrorResponse> handlerLinkExpired(LinkExpiredException ex) {
+        return build(HttpStatus.GONE, ex.getMessage()); // 410
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {

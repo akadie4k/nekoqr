@@ -15,4 +15,7 @@ public interface ShortLinkService {
     // read
     ShortLinkServiceSpec.ShortLinkResponse getByCode(String code);
 
+    // update clickCount and redirect
+    String resolve(String code);
+
 }
