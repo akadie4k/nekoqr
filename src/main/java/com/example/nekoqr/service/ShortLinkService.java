@@ -21,4 +21,7 @@ public interface ShortLinkService {
     // delete (deactive link)
     void deactivate(String code);
 
+    // QR code PNG points to the short URL of link.
+    byte[] getQrCode(String code, int size);
+
 }

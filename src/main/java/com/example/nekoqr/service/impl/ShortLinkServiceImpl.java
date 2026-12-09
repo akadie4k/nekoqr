@@ -8,6 +8,7 @@ import com.example.nekoqr.exception.LinkNotFoundException;
 import com.example.nekoqr.exception.ShortCodeGenerationException;
 import com.example.nekoqr.mapper.ShortLinkMapper;
 import com.example.nekoqr.repository.ShortLinkRepository;
+import com.example.nekoqr.service.QrCodeGenerator;
 import com.example.nekoqr.service.ShortCodeGenerator;
 import com.example.nekoqr.service.ShortLinkService;
 import com.example.nekoqr.service.spec.ShortLinkServiceSpec;
@@ -28,6 +29,7 @@ public class ShortLinkServiceImpl implements ShortLinkService {
     private final ShortCodeGenerator shortCodeGenerator;
     private final ShortCodeProperties shortCodeProperties;
     private final ShortLinkMapper mapper;
+    private final QrCodeGenerator qrCodeGenerator;
 
     @Value("${neko.base-url}")
     private String baseUrl;
@@ -90,6 +92,7 @@ public class ShortLinkServiceImpl implements ShortLinkService {
         return link.getOriginalUrl();
     }
 
+    // Deactivates a link
     @Override
     @Transactional
     public void deactivate(String code) {
@@ -100,6 +103,25 @@ public class ShortLinkServiceImpl implements ShortLinkService {
 
         // Deactivate link, but data stay in database
         link.setIsActive(false);
+
+    }
+
+    // QR encodes the short URL (not the original)
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] getQrCode(String code, int size) {
+
+        // Check
+        ShortLink link = shortLinkRepository.findByShortCode(code)
+                .orElseThrow(() -> new LinkNotFoundException(code));
+
+        // Deactivate or expire
+        if (!isUsable(link)) {
+            throw new LinkExpiredException(code);
+        }
+
+        String shortUrl = baseUrl + "/" + code;
+        return qrCodeGenerator.toPng(shortUrl, size);
 
     }
 
@@ -134,6 +156,13 @@ public class ShortLinkServiceImpl implements ShortLinkService {
         // Every attempt collision, stop after maxAttempts
         throw new ShortCodeGenerationException("Could not generate a unique short code");
 
+    }
+
+    // Active and not past its expiry date
+    private boolean isUsable(ShortLink link) {
+        boolean expired = link.getExpiresAt() != null
+                && !link.getExpiresAt().isAfter(LocalDateTime.now());
+        return Boolean.TRUE.equals(link.getIsActive()) && !expired;
     }
 
 }
