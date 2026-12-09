@@ -18,4 +18,7 @@ public interface ShortLinkService {
     // update clickCount and redirect
     String resolve(String code);
 
+    // delete (deactive link)
+    void deactivate(String code);
+
 }

@@ -90,6 +90,19 @@ public class ShortLinkServiceImpl implements ShortLinkService {
         return link.getOriginalUrl();
     }
 
+    @Override
+    @Transactional
+    public void deactivate(String code) {
+
+        // Check
+        ShortLink link = shortLinkRepository.findByShortCode(code)
+                .orElseThrow(() -> new LinkNotFoundException(code));
+
+        // Deactivate link, but data stay in database
+        link.setIsActive(false);
+
+    }
+
 
     // Use the alias if the user gave, if not generate a random code
     private String resolveCode(String customAlias) {

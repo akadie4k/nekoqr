@@ -66,10 +66,26 @@ public class ShortLinkController {
         return response;
     }
 
+    // Deactivate a link. Returns 204 No Content.
+    @DeleteMapping("/{code}")
+    public ResponseEntity<Void> deactivate(
+            @PathVariable String code
+    ) {
+        shortLinkService.deactivate(code);
+
+        return ResponseEntity
+                .noContent() // 204
+                .build();
+    }
+
     // Details of link, GET /api/v1/links/{code}
     @GetMapping("/{code}")
-    public ShortLinkControllerDto.ShortLinkResponse get(@PathVariable String code) {
+    public ShortLinkControllerDto.ShortLinkResponse get(
+            @PathVariable String code)
+    {
+
         return mapper.toControllerResponse(shortLinkService.getByCode(code));
+
     }
 
 }
