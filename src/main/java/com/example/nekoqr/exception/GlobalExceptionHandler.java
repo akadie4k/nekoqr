@@ -56,10 +56,16 @@ public class GlobalExceptionHandler {
     }
 
 
-    //
+    // Link Expired
     @ExceptionHandler(LinkExpiredException.class)
     public ResponseEntity<ErrorResponse> handlerLinkExpired(LinkExpiredException ex) {
         return build(HttpStatus.GONE, ex.getMessage()); // 410
+    }
+
+    // Username already use
+    @ExceptionHandler(UsernameAlreadyTakenException.class)
+    public ResponseEntity<ErrorResponse> handlerUsernameTaken(UsernameAlreadyTakenException ex) {
+        return build(HttpStatus.CONFLICT, ex.getMessage()); // 409
     }
 
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {

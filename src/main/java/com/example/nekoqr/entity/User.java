@@ -24,7 +24,7 @@ public class User {
     private UUID id;
 
     @Column(name = "username", nullable = false, length = 50)
-    private String userName;
+    private String username;
 
     @Column(name = "password_hash", nullable = false, length = 100)
     private String passwordHash;
