@@ -1,6 +1,7 @@
 package com.example.nekoqr.service.impl;
 
 import com.example.nekoqr.entity.User;
+import com.example.nekoqr.exception.UsernameAlreadyTakenException;
 import com.example.nekoqr.mapper.UserMapper;
 import com.example.nekoqr.repository.UserRepository;
 import com.example.nekoqr.service.UserService;
@@ -27,17 +28,18 @@ public class UserServiceImpl implements UserService {
 
         // Check User Already exist
         if (userRepository.existsByUsername(username)) {
-            throw new RuntimeException();
+            throw new UsernameAlreadyTakenException(username);
         }
 
 
         User user = new User();
-        user.setUsername(register.getUsername());
+        user.setUsername(username);
 
         // Bcrypt store password hash
         user.setPasswordHash(passwordEncoder.encode(register.getPassword()));
 
-        user = userRepository.save(user);
+        // Save and flush
+        user = userRepository.saveAndFlush(user);
 
         return mapper.toServiceResponse(user);
 
