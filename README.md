@@ -27,7 +27,7 @@ Paste a long URL, get a short link such as `http://localhost:8080/aB3xK9`, and d
 
 ## Screenshots
 
-![Swagger UI](docs/screenshots/swagger.png)
+![Swagger UI](docs/screenshots/endpoint.png)
 
 ![QR code](docs/screenshots/qr.png)
 
