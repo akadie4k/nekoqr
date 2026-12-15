@@ -29,7 +29,7 @@ Paste a long URL, get a short link such as `http://localhost:8080/aB3xK9`, and d
 
 ![Swagger UI](docs/screenshots/endpoint.png)
 
-![QR code](docs/screenshots/qr.png)
+![QR code](docs/screenshots/nekoqr-mee.png)
 
 
 ## Getting Started
